@@ -153,12 +153,12 @@ class MLflowTests(unittest.TestCase):
 
 
 class OperatorPinTests(unittest.TestCase):
-    def test_rhoai_344_requires_manual_approval(self):
+    def test_rhoai_354_requires_manual_approval(self):
         with (ROOT / "deployments/openshift-ai-operator/values.yaml").open() as stream:
             operator = yaml.safe_load(stream)["operators"]["rhods-operator"]
-        self.assertEqual(operator["channel"], "stable-3.4")
+        self.assertEqual(operator["channel"], "stable-3.5")
         self.assertEqual(operator["installPlanApproval"], "Manual")
-        self.assertEqual(operator["startingCSV"], "rhods-operator.3.4.4")
+        self.assertEqual(operator["startingCSV"], "rhods-operator.3.5.4")
 
 
 if __name__ == "__main__":
