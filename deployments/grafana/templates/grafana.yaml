@@ -10,6 +10,8 @@ metadata:
     app.kubernetes.io/instance: grafana
 spec:
   config:
+    plugins:
+      preinstall_auto_update: 'false'
     analytics:
       check_for_plugin_updates: 'false'
       check_for_updates: 'false'
