@@ -23,7 +23,7 @@ spec:
       project: default
       source:
         repoURL: {{ .Values.bootstrap.repoURL }}
-        targetRevision: {{ .Values.bootstrap.targetRevision }}
+        targetRevision: {{ .Values.bootstrap.grafanaTargetRevision | default .Values.bootstrap.targetRevision }}
         path: deployments/grafana
         helm:
           values: |
