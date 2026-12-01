@@ -9,7 +9,13 @@ metadata:
   labels:
     app.kubernetes.io/instance: grafana
 spec:
+  # Pin Grafana version so operator upgrades do not bump the image
+  version: "13.2.4"
   config:
+    # Grafana 13 tries to update bundled plugins (prometheus) at startup,
+    # fails on the read-only root FS and never registers the plugin
+    plugins:
+      preinstall_disabled: 'true'
     analytics:
       check_for_plugin_updates: 'false'
       check_for_updates: 'false'
