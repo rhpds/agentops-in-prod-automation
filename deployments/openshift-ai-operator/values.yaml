@@ -1,9 +1,9 @@
 operators:
   rhods-operator:
-    channel: stable-3.4
+    channel: stable-3.5
     namespace: redhat-ods-operator
     installPlanApproval: Manual
-    startingCSV: rhods-operator.3.4.4
+    startingCSV: rhods-operator.3.5.4
     source: redhat-operators
     sourceNamespace: openshift-marketplace
     operatorGroup:
