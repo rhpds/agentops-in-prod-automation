@@ -57,16 +57,32 @@ class BootstrapTests(unittest.TestCase):
 
     def test_release_reference_reaches_all_repository_children(self):
         repo = "https://github.com/rhpds/agentops-in-prod-automation"
-        child_sources = [s for s in sources(render("bootstrap")) if s["repoURL"] == repo]
+        docs = render("bootstrap")
+        child_sources = [s for s in sources(docs) if s["repoURL"] == repo]
         self.assertGreater(len(child_sources), 5)
-        self.assertTrue(all(s["targetRevision"] == "v1.0.2" for s in child_sources))
+        grafana = resource(docs, "ApplicationSet", "grafana")["spec"]["template"]["spec"]["source"]
+        self.assertEqual(grafana["repoURL"], repo)
+        self.assertEqual(grafana["path"], "deployments/grafana")
+        self.assertEqual(grafana["targetRevision"], "d4e04e5b226f0209f6d14ab5772005b7724fe4ab")
+        child_sources.remove(grafana)
+        for source in child_sources:
+            self.assertEqual(source["targetRevision"], "v1.0.2", source.get("path") or source.get("ref"))
 
     def test_pr_reference_can_be_used_for_premerge_testing(self):
         repo = "https://github.com/rhpds/agentops-in-prod-automation"
-        branch = "fix/pin-rhoai-3.4.4"
-        docs = render("bootstrap", overrides=("bootstrap.targetRevision=" + branch,))
-        child_sources = [s for s in sources(docs) if s["repoURL"] == repo]
-        self.assertTrue(all(s["targetRevision"] == branch for s in child_sources))
+        branch = "test/bootstrap-revisions"
+        global_pin = "bootstrap.targetRevision=" + branch
+        grafana_pin = "bootstrap.grafanaTargetRevision=" + branch
+
+        def revisions(overrides):
+            return [(s.get("path") or s["ref"], s["targetRevision"])
+                    for s in sources(render("bootstrap", overrides=overrides)) if s["repoURL"] == repo]
+
+        defaults = revisions(())
+        self.assertCountEqual(revisions((global_pin,)), [
+            (path, revision if path == "deployments/grafana" else branch) for path, revision in defaults
+        ])
+        self.assertCountEqual(revisions((global_pin, grafana_pin)), [(path, branch) for path, _ in defaults])
 
     def test_mlflow_uses_operator_image_by_default(self):
         app = resource(render("bootstrap"), "Application", "mlflow")
